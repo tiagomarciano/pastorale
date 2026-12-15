@@ -1,0 +1,35 @@
+{
+  "name": "pastoral-saude-araruna",
+  "version": "1.0.0",
+  "description": "Backend da Pastoral da Saúde — controle de visitas a enfermos",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "DEMO_MODE=1 node src/server.js",
+    "dev": "DEMO_MODE=1 node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "build:preview": "node scripts/vendor.mjs && node scripts/check-layout.mjs --optional && node preview/build.mjs",
+    "seed": "node scripts/seed-assistidos.js",
+    "preview:osm": "NODE_USE_ENV_PROXY=1 node preview/fetch-osm.mjs",
+    "mapa:estado": "node scripts/mapa-estado.mjs",
+    "build:css": "tailwindcss -c styles/tailwind.config.js -i styles/app.css -o public/vendor/app.css --minify",
+    "vendor": "node scripts/vendor.mjs",
+    "check:layout": "node scripts/check-layout.mjs",
+    "verify": "npm test && npm run check:layout"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "leaflet": "^1.9.4",
+    "lucide": "0.460.0",
+    "qrcode-generator": "1.4.4",
+    "sql.js": "^1.10.3",
+    "tailwindcss": "3.4.17"
+  }
+}

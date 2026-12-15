@@ -1,0 +1,53 @@
+{
+  "nota": "Cidades com mapa embutido na prévia publicada (a página no claude.ai não pode acessar serviços de mapa). Dados © colaboradores do OpenStreetMap, ODbL. Baixe com: npm run preview:osm",
+  "cidades": [
+    {
+      "name": "Maringá",
+      "uf": "PR",
+      "dlat": 0.06,
+      "dlng": 0.07
+    },
+    {
+      "name": "Sarandi",
+      "uf": "PR",
+      "dlat": 0.035,
+      "dlng": 0.04
+    },
+    {
+      "name": "Paiçandu",
+      "uf": "PR",
+      "dlat": 0.03,
+      "dlng": 0.035
+    },
+    {
+      "name": "Campo Mourão",
+      "uf": "PR",
+      "dlat": 0.05,
+      "dlng": 0.06
+    },
+    {
+      "name": "Campina da Lagoa",
+      "uf": "PR",
+      "dlat": 0.025,
+      "dlng": 0.03
+    },
+    {
+      "name": "Peabiru",
+      "uf": "PR",
+      "dlat": 0.025,
+      "dlng": 0.03
+    },
+    {
+      "name": "Mamborê",
+      "uf": "PR",
+      "dlat": 0.02,
+      "dlng": 0.025
+    },
+    {
+      "name": "Goioerê",
+      "uf": "PR",
+      "dlat": 0.03,
+      "dlng": 0.035
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+preview/dist/
+preview/osm-cache/
+pastoral-saude-backend.zip
+pastoral-saude-backend.new.zip
+*.db
+*.db-*

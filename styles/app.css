@@ -1,0 +1,39 @@
+/* Fonte do CSS: compilado para public/vendor/app.css (npm run build:css) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+  @layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition select-none active:scale-[.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-euca-500/40 disabled:opacity-50; }
+    .btn-primary { @apply btn bg-euca-700 text-white hover:bg-euca-800 px-4 py-3 shadow-sm; }
+    .btn-success { @apply btn bg-saude-600 text-white hover:bg-saude-700 px-4 py-3 shadow-sm; }
+    .btn-secondary { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-3; }
+    .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 px-3 py-2; }
+    .btn-icon { @apply btn w-12 h-12 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shrink-0; }
+    .inp { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-euca-500/20 focus:border-euca-500; }
+    /* Datas e horas nunca cortam: cabe "dd/mm/aaaa" (ano com 4 dígitos) mais o ícone do calendário em qualquer tela */
+    input.inp[type="date"], input.inp[type="month"] { min-width: 11.25rem; padding-right: .75rem; font-variant-numeric: tabular-nums; }
+    /* Caixas e botões de opção escondidos dentro de chips/cartões: ficam presos ao próprio chip. Sem isto, a caixa invisível
+       era posicionada em relação à página, alongava a página e, ao ser marcada, rolava a janela inteira (área vazia embaixo). */
+    label:has(> input.sr-only), label:has(> input.peer.sr-only) { position: relative; }
+    /* A área de conteúdo (#main) rola sozinha: ela contém todo elemento posicionado (ex.: textos .sr-only de tabelas e botões).
+       Sem isto, esses elementos eram posicionados em relação à página, esticavam a página e deixavam uma área vazia embaixo. */
+    /* Campos lado a lado sempre alinhados: todo campo de uma linha tem a mesma altura (data, seleção, campo travado),
+       e um selo no rótulo (ex.: o número da etapa) não pode deixar o rótulo mais alto que o do vizinho. */
+    input.inp:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([class*="!py-1"]):not([class*="!py-2"]),
+    select.inp:not([class*="!py-1"]):not([class*="!py-2"]) { height: 3.125rem; }   /* os compactos (!py-1/!py-2) mantêm o tamanho próprio */
+    div.inp { min-height: 3.125rem; }
+    .lbl > .rounded-full:first-child { margin-top: -0.25rem; margin-bottom: -0.25rem; vertical-align: middle; }
+    #main { position: relative; }
+    .overflow-x-auto, .overflow-y-auto, .overflow-auto { position: relative; }
+    /* Barras de filtro das listagens: busca, seletores, datas e botões com a mesma altura do alternador grade/lista */
+    .fbar .inp, .fbar .btn-primary, .fbar .btn-secondary { height: 3rem !important; min-height: 3rem; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.25rem; box-sizing: border-box; }
+    .fbar select.inp { padding-right: 2.25rem; }
+    .fbar [data-view-toggle] { height: 3rem; }
+    input.inp[type="datetime-local"] { min-width: 15.5rem; padding-right: .75rem; font-variant-numeric: tabular-nums; }
+    input.inp[type="time"] { min-width: 7.5rem; padding-right: .75rem; font-variant-numeric: tabular-nums; }
+    .lbl { @apply block text-sm font-bold text-slate-700 mb-2; }
+    .card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm; }
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold border transition whitespace-nowrap; }
+    .tag { @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold; }
+  }

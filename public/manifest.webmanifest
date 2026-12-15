@@ -1,0 +1,17 @@
+{
+  "name": "Pastorale",
+  "short_name": "Pastorale",
+  "description": "A presença da Igreja junto a quem mais precisa. Visitas da Pastoral da Saúde: assistidos, comunidades e pedidos ao Pároco. Funciona sem internet.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#172b55",
+  "theme_color": "#172b55",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

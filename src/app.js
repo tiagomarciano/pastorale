@@ -298,6 +298,8 @@ function createApp({ db, demo = false, adminUsername = 'admin.cm', adminPassword
     if (!row.active) throw fail(403, 'Esta conta está desativada. Fale com o administrador.');
     if (row.role !== 'operador' && dioceseStatus(row.diocese_id) !== 'ativa') throw fail(403, SUSPENDED_MSG[dioceseStatus(row.diocese_id)] || SUSPENDED_MSG.encerrada);
     Auth.clearFails(key);
+    // senha vinda da prévia (formato mais fraco): regrava em scrypt agora que a senha digitada foi conferida
+    if (Auth.needsRehash(row.password_hash)) db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(Auth.hashPassword(password), row.id);
     const u = repo.user(row.id);
     // Segunda etapa: a senha confere, falta o código do aplicativo autenticador
     if (row.totp_enabled) {

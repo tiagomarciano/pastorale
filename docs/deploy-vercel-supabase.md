@@ -12,9 +12,26 @@ dados ficam no **Postgres do Supabase**. Fora da Vercel, sem `DATABASE_URL`, ele
 
 As tabelas são criadas sozinhas na primeira vez que o servidor (ou o script de cópia) se conecta.
 
-## 2. Copiar os dados do computador do trabalho (uma vez)
+## 2. Copiar os dados para o Supabase (uma vez)
 
-No computador onde o sistema roda hoje, **pare o servidor** e, na pasta do projeto atualizada (`git pull` e `npm install`):
+Os dados podem estar em dois lugares — use o que vale para você:
+
+- **A. Na prévia publicada (o artefato no navegador):** os cadastros ficam guardados **só no navegador** onde foram feitos.
+  Nesse navegador, abra a prévia, entre, vá em **Minha conta › Dados desta prévia › Exportar dados**, escolha uma senha
+  para o arquivo e salve o `.json`. Depois rode o script apontando para esse arquivo (ele pede a senha do arquivo).
+- **B. No servidor instalado no computador do trabalho:** o banco é o arquivo `data/pastoral.db` (é o padrão do script).
+
+### Senhas das contas
+- Quem já tinha trocado a senha entra **com a mesma senha de sempre** (na prévia, o servidor converte para o formato forte no primeiro login).
+- Contas que ainda usavam a senha de exemplo da demonstração (**1234** ou **12345**) recebem uma **senha provisória nova**,
+  mostrada só no terminal ao fim da cópia — anote e entregue a cada pessoa. A troca é obrigatória no primeiro acesso.
+- Os dados de exemplo da prévia (assistidos e usuários fictícios como maria, joao, lucia) vêm junto: desative ou arquive o que não for real.
+
+### Rodar a cópia
+
+
+Na pasta do projeto atualizada (`git pull` e `npm install`; se for o servidor do computador do trabalho, **pare-o antes**).
+Para a prévia, acrescente o caminho do arquivo exportado no fim do comando (ex.: `npm run migrar:supabase -- backup.json`):
 
 Linux / macOS:
 ```bash
@@ -26,7 +43,7 @@ Windows (PowerShell):
 $env:DATABASE_URL="postgresql://…"; $env:PG_SSL_CA=(Get-Content caminho\do\certificado.crt -Raw); npm run migrar:supabase
 ```
 
-- O script lê `data/pastoral.db` (ou o caminho que você passar) **numa cópia**: o arquivo original não muda e serve de backup.
+- O script lê `data/pastoral.db` ou o backup `.json` da prévia **numa cópia**: o arquivo original não muda e serve de backup.
 - Tudo vai numa transação só: se algo falhar, nada fica gravado no Supabase.
 - No fim ele mostra a quantidade de linhas de cada tabela nos dois bancos.
 - Se o servidor da Vercel já tiver sido aberto antes, ele terá criado a estrutura inicial; o script avisa e pede `--substituir`

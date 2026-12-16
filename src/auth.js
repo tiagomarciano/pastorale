@@ -25,12 +25,22 @@ function hashPassword(password) {
   const hash = crypto.scryptSync(String(password), salt, 32);
   return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`;
 }
+// Senhas trazidas da PRÉVIA publicada (o navegador não tem scrypt): SHA-256 repetido 1001 vezes sobre senha + sal.
+// O script de cópia marca essas senhas como "previa$…"; no primeiro login certo, o servidor regrava em scrypt.
+function previewKdf(password, salt) {
+  let h = crypto.createHash('sha256').update(Buffer.concat([Buffer.from(String(password), 'utf8'), salt])).digest();
+  for (let i = 0; i < 1000; i++) h = crypto.createHash('sha256').update(h).digest();
+  return h.subarray(0, 32);
+}
 function verifyPassword(password, stored) {
   const [alg, saltHex, hashHex] = String(stored).split('$');
-  if (alg !== 'scrypt' || !saltHex || !hashHex) return false;
-  const hash = crypto.scryptSync(String(password), Buffer.from(saltHex, 'hex'), 32);
-  return crypto.timingSafeEqual(hash, Buffer.from(hashHex, 'hex'));
+  if (!saltHex || !hashHex || !['scrypt', 'previa'].includes(alg)) return false;
+  const salt = Buffer.from(saltHex, 'hex'), want = Buffer.from(hashHex, 'hex');
+  const hash = alg === 'scrypt' ? crypto.scryptSync(String(password), salt, 32) : previewKdf(password, salt);
+  return hash.length === want.length && crypto.timingSafeEqual(hash, want);
 }
+/** Senha guardada num formato mais fraco que o atual (veio da prévia): deve ser regravada após um login certo. */
+const needsRehash = stored => !String(stored).startsWith('scrypt$');
 // Senhas óbvias recusadas (além de repetições, sequências e o próprio login)
 const COMMON = new Set(['12345678', '123456789', '1234567890', '87654321', 'senha123', 'senha1234', 'senha12345', 'password', 'password1', 'qwertyui',
   'qwerty123', 'abcd1234', 'abc12345', '11223344', '12341234', 'mudar123', 'trocar123', 'admin123', 'paroquia', 'pastoral', 'pastoral123', 'igreja123',
@@ -138,7 +148,7 @@ const requireAdmin = (req, res, next) =>
   isAdmin(req.user) ? next() : res.status(403).json({ error: 'Apenas administradores podem fazer isso.' });
 
 module.exports = {
-  hashPassword, verifyPassword, passwordError, burnTime, PASSWORD_MIN, normalizeUsername, validUsername,
+  hashPassword, verifyPassword, needsRehash, previewKdf, passwordError, burnTime, PASSWORD_MIN, normalizeUsername, validUsername,
   createSession, destroySession, destroyUserSessions,
   checkLock, registerFail, clearFails, resetLimits, requireAuth, isGestor, isAdmin, requireGestor, requireAdmin
 };

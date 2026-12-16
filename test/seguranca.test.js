@@ -201,3 +201,14 @@ test('Diácono: a visita fica como "Diácono" (não como Ministro) e ele leva a 
   const st = (await raw('GET', '/stats', adm)).body;
   assert.ok(st.months.some(m => m.byType.diacono > 0));
 });
+
+test('senha vinda da prévia (formato "previa$"): confere e pede para regravar em scrypt', () => {
+  const Auth = require('../src/auth'), crypto = require('node:crypto');
+  const salt = crypto.randomBytes(16);
+  const stored = `previa$${salt.toString('hex')}$${Auth.previewKdf('Visita-Boa-2026x', salt).toString('hex')}`;
+  assert.equal(Auth.verifyPassword('Visita-Boa-2026x', stored), true);
+  assert.equal(Auth.verifyPassword('outra-senha', stored), false);
+  assert.equal(Auth.needsRehash(stored), true);
+  assert.equal(Auth.needsRehash(Auth.hashPassword('Visita-Boa-2026x')), false);
+  assert.equal(Auth.verifyPassword('x', 'md5$aa$bb'), false);   // formato desconhecido nunca confere
+});

@@ -146,7 +146,7 @@ function createRepo(db) {
   function agentsFor(communityIds) {
     if (!communityIds.length) return [];
     const ph = communityIds.map(() => '?').join(',');
-    return db.prepare(`SELECT DISTINCT u.id FROM users u JOIN user_communities uc ON uc.user_id = u.id
+    return db.prepare(`SELECT DISTINCT u.id, u.name FROM users u JOIN user_communities uc ON uc.user_id = u.id
                        WHERE u.role = 'agente' AND u.active = 1 AND uc.community_id IN (${ph}) ORDER BY u.name`).all(...communityIds)
       .map(r => user(r.id)).map(u => ({ id: u.id, name: u.name, title: u.title, visitorType: u.visitorType, communities: u.communities }));
   }

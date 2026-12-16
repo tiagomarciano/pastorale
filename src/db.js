@@ -4,7 +4,6 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
 
 const usersTable = name => `CREATE TABLE IF NOT EXISTS ${name} (
   id            TEXT PRIMARY KEY,
@@ -453,9 +452,37 @@ function migrateClergySeminarista(db) {
   finally { db.exec('PRAGMA foreign_keys = ON;'); }
 }
 
+const isPgUrl = f => /^postgres(ql)?:\/\//i.test(String(f || ''));
+
+/** Postgres (Supabase): o esquema completo vem de schema.pg.sql; aqui só os ajustes de dados que também valem para o SQLite. */
+function openPg(url) {
+  const db = require('./pg').open(url);
+  ensureFirstDiocese(db);
+  fillDiocese(db);
+  const Mun = require('./municipios');
+  const setCoord = db.prepare('UPDATE cities SET lat = ?, lng = ? WHERE id = ?');
+  for (const c of db.prepare('SELECT id, name, uf FROM cities WHERE lat IS NULL').all()) {
+    const m = Mun.find(c.name, c.uf);
+    if (m) setCoord.run(m.lat, m.lng, c.id);
+  }
+  return db;
+}
+
+/** Abre o banco: um endereço postgres://… usa o Postgres; qualquer outro valor é o arquivo do SQLite. */
 function open(file) {
+  if (isPgUrl(file)) return openPg(file);
+  // Testes contra o Postgres: com PG_TEST_URL, cada banco "em memória" vira um banco Postgres novo e vazio
+  if (file === ':memory:' && process.env.PG_TEST_URL) {
+    const base = process.env.PG_TEST_URL, name = 't_' + require('node:crypto').randomBytes(6).toString('hex');
+    const admin = require('./pg').open(base, { schema: false });
+    admin.exec(`CREATE DATABASE ${name}`); admin.close();
+    const u = new URL(base); u.pathname = '/' + name;
+    return openPg(u.toString());
+  }
+  const { DatabaseSync } = require('node:sqlite');
   if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   const db = new DatabaseSync(file);
+  db.dialect = 'sqlite';
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   migrateUsersV1(db);
   db.exec(SCHEMA);
@@ -564,4 +591,4 @@ function open(file) {
   return db;
 }
 
-module.exports = { open, fillDiocese, firstDioceseId, DIOCESE_TABLES };
+module.exports = { open, isPgUrl, fillDiocese, firstDioceseId, DIOCESE_TABLES };

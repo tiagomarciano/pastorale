@@ -18,6 +18,9 @@ const r = await build({
   external: ['fs', 'path', 'crypto'],
   plugins: [{ name: 'node-shims', setup(b) {
     b.onResolve({ filter: /^(node:(sqlite|crypto|path|fs)|express)$/ }, a => ({ path: shim(map[a.path]) }));
+    // A prévia usa só o SQLite do navegador: o módulo do Postgres (servidor na Vercel) fica de fora
+    b.onResolve({ filter: /^\.\/pg$/ }, () => ({ path: 'pg-stub', namespace: 'pg-stub' }));
+    b.onLoad({ filter: /.*/, namespace: 'pg-stub' }, () => ({ contents: "module.exports = { open() { throw new Error('Postgres indisponível na prévia.'); } };", loader: 'js' }));
   } }]
 });
 const bundle = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');

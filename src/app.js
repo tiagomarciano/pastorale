@@ -163,12 +163,12 @@ function createApp({ db, demo = false, adminUsername = 'admin.cm', adminPassword
       ORDER BY active DESC, CASE role WHEN 'paroco' THEN 0 WHEN 'vigario' THEN 1 ELSE 2 END, name`).all(parishId || '').map(clergyFromRow);
   const isEmpty = !db.prepare('SELECT 1 FROM assistidos LIMIT 1').get();
   if (demo && isEmpty && !db.prepare("SELECT 1 FROM meta WHERE key = 'demo_seeded'").get()) {
-    db.tx(() => { seedDemoData(db); db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('demo_seeded', datetime('now'))").run(); });
+    db.tx(() => { seedDemoData(db); db.prepare("INSERT INTO meta (key, value) VALUES ('demo_seeded', datetime('now')) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(); });
   }
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', process.env.TRUST_PROXY === '1');
+  app.set('trust proxy', process.env.TRUST_PROXY === '1' || !!process.env.VERCEL);   // na Vercel há sempre um proxy na frente
   app.use(express.json({ limit: '200kb' }));
   // Política de segurança de conteúdo: scripts só do próprio sistema (public/vendor) e os blocos da página, pelo hash.
   // Mapas (imagens) e serviços de endereço/OSM (fetch) podem vir de qualquer https; nada de plugins, nem de outro site embutindo o app.
@@ -1429,6 +1429,16 @@ function createApp({ db, demo = false, adminUsername = 'admin.cm', adminPassword
   }));
   api.post('/privacy/retention/run', auth, Auth.requireAdmin, wrap((req, res) =>
     res.json({ ...runRetentionFor(req.user.dioceseId, { user: req.user, ip: req.ip }), info: privacyInfo(req.user.dioceseId) })));
+
+  // Hospedagem sem servidor contínuo (Vercel): a rotina diária é chamada pelo agendador da plataforma (vercel.json › crons),
+  // que envia "Authorization: Bearer <CRON_SECRET>". Sem CRON_SECRET configurado, a rota não existe.
+  api.get('/cron/retencao', (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    const got = String(req.get('authorization') || '');
+    const ok = secret && got.length === secret.length + 7 && require('node:crypto').timingSafeEqual(Buffer.from(got), Buffer.from(`Bearer ${secret}`));
+    if (!ok) return res.status(404).json({ error: 'Não encontrado.' });
+    try { res.json(runRetention()); } catch (e) { console.error('Retenção falhou:', e.message); res.status(500).json({ error: 'Retenção falhou.' }); }
+  });
 
   // Rotina automática: um minuto depois de iniciar e depois a cada 24 h
   if (retentionJob) {

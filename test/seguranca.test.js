@@ -162,7 +162,7 @@ test('10) visita com data absurda recusada; horário do modo offline não retrod
   assert.deepEqual([r.status, r.body.field], [400, 'date']);
   const opId = 'op_' + Math.random().toString(36).slice(2, 12);
   await raw('POST', '/sync', joao, { ops: [{ opId, type: 'view', at: '2015-01-01T10:00:00Z', payload: { assistidoId: a.id } }] });
-  const last = db.prepare("SELECT at FROM audit_log WHERE action = 'view' ORDER BY rowid DESC LIMIT 1").get();
+  const last = db.prepare("SELECT MIN(at) AS at FROM audit_log WHERE action = 'view' AND offline = 1").get();   // nenhum registro offline retrodatado
   assert.ok(last.at > '2025', `registrado em ${last.at}`);
 });
 

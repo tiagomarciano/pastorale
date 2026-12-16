@@ -40,6 +40,12 @@ npm run build:css
 
 (`npm run vendor` recopia as bibliotecas de `node_modules` e gera o CSS; o tema fica em `styles/tailwind.config.js` e as classes próprias em `styles/app.css`.)
 
+## Publicar na internet (Vercel + Supabase)
+
+O mesmo servidor roda na Vercel com o banco no Postgres do Supabase: basta `DATABASE_URL` (sem ela, continua o SQLite local).
+Passo a passo — criar o banco, copiar os dados do computador atual com `npm run migrar:supabase`, importar o repositório
+na Vercel e as variáveis de ambiente — em **[docs/deploy-vercel-supabase.md](docs/deploy-vercel-supabase.md)**.
+
 ## Diocese, cidades, paróquias e comunidades
 
 O sistema atende **várias paróquias** de uma diocese, de forma hierárquica:

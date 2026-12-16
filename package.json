@@ -15,10 +15,13 @@
     "build:css": "tailwindcss -c styles/tailwind.config.js -i styles/app.css -o public/vendor/app.css --minify",
     "vendor": "node scripts/vendor.mjs",
     "check:layout": "node scripts/check-layout.mjs",
-    "verify": "npm test && npm run check:layout"
+    "verify": "npm test && npm run check:layout",
+    "migrar:supabase": "node scripts/migrar-para-postgres.js",
+    "test:pg": "node --test test/*.test.js"
   },
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "pg": "^8.13.1"
   },
   "private": true,
   "engines": {

@@ -1183,3 +1183,16 @@ test('nova paróquia com a conta de administração dela; bispo vê o painel da 
   } finally { srv.close(); }
 });
 
+
+test('Postgres: schema.pg.sql tem as mesmas tabelas e colunas do esquema SQLite (alterações futuras precisam ir aos dois)', () => {
+  const db = open(':memory:');
+  if (db.dialect === 'pg') { db.close(); return; }
+  const sql = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'schema.pg.sql'), 'utf8');
+  const pg = {};
+  for (const m of sql.matchAll(/CREATE TABLE IF NOT EXISTS (\w+) \(\n([\s\S]*?)\n\);/g))
+    pg[m[1]] = m[2].split(',\n').map(l => l.trim().split(/\s+/)[0]).filter(c => !/^(PRIMARY|UNIQUE|CHECK|FOREIGN)$/i.test(c)).sort();
+  const lite = {};
+  for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all())
+    lite[name] = db.prepare(`SELECT name FROM pragma_table_info('${name}')`).all().map(r => r.name).sort();
+  assert.deepEqual(pg, lite);
+});
